@@ -2,6 +2,30 @@
 
 A local-first, self-hosted media tracker for TV shows, movies, books, video games, music albums, and trading cards. OmniShelf ships as a **single Go binary** with the React frontend embedded via `go:embed`, running in **one Docker container** on TrueNAS SCALE.
 
+## Problem statement
+
+Media libraries are split across services that track only one kind of collection, making it hard for a household to keep watch progress, reading notes, game status, music, and owned items together. OmniShelf brings those collections into one private, self-hosted library, stores its records locally, and uses external catalogs only to look up and enrich media.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    member["Household member"] --> spa["React + TypeScript SPA<br/>(embedded in Go binary)"]
+    spa <-->|"Same-origin requests<br/>JWT in HttpOnly cookie"| api["Go HTTP API<br/>Gin + authentication"]
+    api --> services["Media services<br/>TV · movies · books · games · music · cards"]
+    services --> db[("SQLite WAL<br/>library data")]
+    services --> images[("Artwork cache<br/>/images")]
+    services <--> catalogs["External catalogs and lookup APIs<br/>TMDB · OpenLibrary · Google Books<br/>IGDB · Discogs · MusicBrainz · card catalogs"]
+    scheduler["Nightly sync<br/>and NAS scanner"] --> services
+    mediaServers["Jellyfin · Emby · Plex"] -->|"Media webhooks"| api
+```
+
+## Screenshot
+
+![OmniShelf sign-in screen](docs/images/omnishelf-login.jpg)
+
+*Invite-only sign-in screen; no personal library data is shown.*
+
 - `/` — embedded React SPA
 - `/api/*` — JSON REST API (JWT in an HttpOnly cookie)
 - `/images/*` — cached/uploaded posters, covers, and artwork served off the NAS

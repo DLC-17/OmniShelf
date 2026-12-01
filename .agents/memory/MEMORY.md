@@ -1,0 +1,1 @@
+- [Isolated frontend previews](isolated-frontend-previews.md) — when blocked packages prevent a docs screenshot, build an isolated preview instead of changing project dependencies.
